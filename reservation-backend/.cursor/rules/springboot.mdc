@@ -1,0 +1,119 @@
+---
+description: Spring Boot service standards with Java 25, Javadoc, records for DTOs, and project structure
+alwaysApply: true
+---
+
+# Spring Boot Service — Reglas del proyecto
+
+## Estructura del proyecto
+
+Respetar esta estructura bajo `src/main/java/com/cheiviz/reservation_backend/`:
+
+```
+reservation_backend/
+├── ReservationBackendApplication.java
+├── config/              # Configuración (Security, Jackson, etc.)
+├── controller/          # REST controllers (@RestController)
+├── dto/                 # Request/Response DTOs (Java records)
+│   ├── request/
+│   └── response/
+├── entity/              # Entidades JPA (@Entity)
+├── exception/           # Excepciones y @ControllerAdvice
+├── repository/          # Interfaces JpaRepository
+├── service/             # Lógica de negocio (@Service)
+└── mapper/              # Mapeo Entity ↔ DTO (opcional)
+```
+
+Tests en `src/test/java/` replicando el mismo paquete.
+
+---
+
+## Nomenclatura (siempre en inglés)
+
+- **Clases, interfaces, métodos y atributos**: inglés.
+- Clases: PascalCase. Métodos y atributos: camelCase. Constantes: UPPER_SNAKE_CASE.
+- Nombres descriptivos y específicos del dominio (evitar genéricos como `Manager`, `Handler` salvo que sea convención del módulo).
+
+---
+
+## Java 25 y buenas prácticas
+
+- Usar **Java 25** (configurado en el proyecto). Aprovechar características modernas cuando simplifiquen el código.
+- **Records para DTOs**: todos los DTOs de request/response deben ser Java records en `dto/request/` y `dto/response/`.
+- Inmutabilidad: preferir records e inmutabilidad en DTOs y valores de configuración.
+- Preferir `var` solo cuando el tipo sea obvio por el lado derecho; en firmas públicas mantener tipos explícitos.
+- Usar `Optional` para retornos que pueden estar vacíos; no usar `Optional` como campo de entidad ni en parámetros de API.
+
+Ejemplo de DTO con record:
+
+```java
+/**
+ * Request body for creating a table reservation.
+ *
+ * @param customerName name of the customer
+ * @param tableId      table identifier
+ * @param dateTime     requested date and time
+ */
+public record CreateReservationRequest(
+    @NotBlank String customerName,
+    @NotNull Long tableId,
+    @NotNull @Future LocalDateTime dateTime
+) {}
+```
+
+---
+
+## Javadoc en métodos públicos
+
+- **Todo método público** (controllers, services, repositorios si se exponen, utilidades públicas) debe tener Javadoc actualizado.
+- Incluir: descripción breve, `@param` por cada parámetro, `@return` cuando aplique, `@throws` para excepciones declaradas.
+
+Ejemplo en servicio:
+
+```java
+/**
+ * Creates a new reservation for the given request.
+ *
+ * @param request the creation request containing customer and table data
+ * @return the created reservation response with generated ID
+ * @throws ResourceNotFoundException if the table does not exist
+ */
+public ReservationResponse create(CreateReservationRequest request) {
+    // ...
+}
+```
+
+Ejemplo en controller:
+
+```java
+/**
+ * Creates a new reservation.
+ *
+ * @param request the reservation data
+ * @return the created reservation and 201 location
+ */
+@PostMapping
+public ResponseEntity<ReservationResponse> create(@Valid @RequestBody CreateReservationRequest request) {
+    // ...
+}
+```
+
+---
+
+## Spring Boot y capas
+
+- **Controller**: solo validación de entrada (@Valid), delegación al servicio y construcción de `ResponseEntity`. Sin lógica de negocio.
+- **Service**: transacciones (@Transactional cuando modifique datos), orquestación y reglas de negocio.
+- **Repository**: interfaces que extiendan `JpaRepository` o `CrudRepository`; nombres de métodos por convención de Spring Data cuando sea posible.
+- **Entity**: entidades JPA en `entity/`; no exponer entidades directamente en la API (usar DTOs).
+- **Exception**: usar `@ControllerAdvice` para mapear excepciones a códigos HTTP y cuerpos de error consistentes.
+
+---
+
+## Resumen de cumplimiento
+
+- [ ] Nombres en inglés (clases, métodos, atributos).
+- [ ] DTOs como Java records en `dto/request/` y `dto/response/`.
+- [ ] Javadoc en todos los métodos públicos (descripción, @param, @return, @throws).
+- [ ] Respetar la estructura de paquetes indicada.
+- [ ] Controllers delgados; lógica en servicios con @Transactional cuando corresponda.

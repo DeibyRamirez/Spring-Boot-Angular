@@ -1,0 +1,106 @@
+<!-- Formulario reactivo para crear una nueva reserva -->
+<div class="form-container">
+
+  <!-- Encabezado con título y enlace para volver al listado -->
+  <div class="form-header">
+    <a routerLink="/reservations" class="btn btn--back">← Volver al listado</a>
+    <h1 class="form-title">Nueva Reserva</h1>
+  </div>
+
+  <!-- Toast que muestra errores del backend (conflicto, red, etc.) -->
+  <app-toast [message]="errorMessage" type="error"></app-toast>
+
+  <!-- Formulario principal vinculado al FormGroup reactivo -->
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" class="form-card" novalidate>
+
+    <!-- Campo: Nombre del cliente -->
+    <div class="field">
+      <label for="clientName" class="field__label">Nombre del Cliente *</label>
+      <input
+        id="clientName"
+        type="text"
+        formControlName="clientName"
+        class="field__input"
+        [class.field__input--error]="hasError('clientName')"
+        placeholder="Ej: María García"
+        autocomplete="name" />
+      <!-- Mensaje de error de validación -->
+      @if (hasError('clientName')) {
+        <span class="field__error">{{ getErrorMessage('clientName') }}</span>
+      }
+    </div>
+
+    <!-- Fila de dos columnas: Fecha y Hora -->
+    <div class="field-row">
+
+      <!-- Campo: Fecha -->
+      <div class="field">
+        <label for="date" class="field__label">Fecha *</label>
+        <input
+          id="date"
+          type="date"
+          formControlName="date"
+          class="field__input"
+          [class.field__input--error]="hasError('date')"
+          [min]="minDate" />
+        @if (hasError('date')) {
+          <span class="field__error">{{ getErrorMessage('date') }}</span>
+        }
+      </div>
+
+      <!-- Campo: Hora -->
+      <div class="field">
+        <label for="time" class="field__label">Hora *</label>
+        <input
+          id="time"
+          type="time"
+          formControlName="time"
+          class="field__input"
+          [class.field__input--error]="hasError('time')" />
+        @if (hasError('time')) {
+          <span class="field__error">{{ getErrorMessage('time') }}</span>
+        }
+      </div>
+
+    </div>
+
+    <!-- Campo: Servicio (lista desplegable) -->
+    <div class="field">
+      <label for="service" class="field__label">Servicio *</label>
+      <select
+        id="service"
+        formControlName="service"
+        class="field__input field__select"
+        [class.field__input--error]="hasError('service')">
+        <option value="" disabled>-- Selecciona un servicio --</option>
+        <!-- Iteramos la lista de servicios disponibles -->
+        @for (svc of availableServices; track svc) {
+          <option [value]="svc">{{ svc }}</option>
+        }
+      </select>
+      @if (hasError('service')) {
+        <span class="field__error">{{ getErrorMessage('service') }}</span>
+      }
+    </div>
+
+    <!-- Botones de acción -->
+    <div class="form-actions">
+      <!-- Botón cancelar: vuelve al listado sin guardar -->
+      <a routerLink="/reservations" class="btn btn--secondary">Cancelar</a>
+
+      <!-- Botón submit: se deshabilita mientras se envía la petición -->
+      <button
+        type="submit"
+        class="btn btn--primary"
+        [disabled]="submitting">
+        @if (submitting) {
+          <span class="btn__spinner"></span>
+          Guardando...
+        } @else {
+          Crear Reserva
+        }
+      </button>
+    </div>
+
+  </form>
+</div>

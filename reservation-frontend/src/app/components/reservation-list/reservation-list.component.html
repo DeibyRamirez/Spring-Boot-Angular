@@ -1,0 +1,79 @@
+<!-- Componente de listado de reservas -->
+<div class="list-container">
+
+  <!-- Encabezado con título y botón para ir al formulario -->
+  <div class="list-header">
+    <h1 class="list-title">Reservas del Sistema</h1>
+    <a routerLink="/reservations/new" class="btn btn--primary">+ Nueva Reserva</a>
+  </div>
+
+  <!-- Toast para mensajes de éxito -->
+  <app-toast [message]="successMessage" type="success"></app-toast>
+
+  <!-- Toast para mensajes de error -->
+  <app-toast [message]="errorMessage" type="error"></app-toast>
+
+  <!-- Indicador de carga mientras se obtienen los datos -->
+  @if (loading) {
+    <div class="loading">
+      <span class="loading__spinner"></span>
+      <span>Cargando reservas...</span>
+    </div>
+  }
+
+  <!-- Mensaje cuando no hay reservas registradas -->
+  @if (!loading && reservations.length === 0) {
+    <div class="empty-state">
+      <p class="empty-state__text">No hay reservas registradas.</p>
+      <a routerLink="/reservations/new" class="btn btn--primary">Crear primera reserva</a>
+    </div>
+  }
+
+  <!-- Tabla de reservas (solo se muestra si hay datos) -->
+  @if (!loading && reservations.length > 0) {
+    <div class="table-wrapper">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Cliente</th>
+            <th>Fecha</th>
+            <th>Hora</th>
+            <th>Servicio</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- Iteramos cada reserva con @for (sintaxis Angular moderno) -->
+          @for (reservation of reservations; track reservation.id) {
+            <tr [class.row--cancelled]="reservation.status === 'CANCELLED'">
+              <td>{{ reservation.id }}</td>
+              <td>{{ reservation.clientName }}</td>
+              <td>{{ reservation.date }}</td>
+              <td>{{ reservation.time }}</td>
+              <td>{{ reservation.service }}</td>
+              <td>
+                <!-- Badge de estado con color según el valor -->
+                <span class="badge" [class]="'badge badge--' + reservation.status.toLowerCase()">
+                  {{ getStatusLabel(reservation.status) }}
+                </span>
+              </td>
+              <td>
+                <!-- Botón cancelar deshabilitado si ya está cancelada -->
+                <button
+                  class="btn btn--danger btn--sm"
+                  (click)="deleteReservation(reservation.id)"
+                  [disabled]="reservation.status === 'CANCELLED'"
+                  title="Cancelar reserva">
+                  Cancelar
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+</div>

@@ -1,0 +1,32 @@
+<!-- Shell principal de la aplicación: navbar + contenido de las rutas -->
+
+<!-- Barra de navegación superior -->
+<nav class="navbar">
+  <div class="navbar__brand">
+    <a routerLink="/reservations" class="navbar__logo">📅 {{ title }}</a>
+  </div>
+  <ul class="navbar__links">
+    <li>
+      <a
+        routerLink="/reservations"
+        routerLinkActive="navbar__link--active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        class="navbar__link">
+        Reservas
+      </a>
+    </li>
+    <li>
+      <a
+        routerLink="/reservations/new"
+        routerLinkActive="navbar__link--active"
+        class="navbar__link navbar__link--cta">
+        + Nueva
+      </a>
+    </li>
+  </ul>
+</nav>
+
+<!-- Aquí Angular inyecta el componente de la ruta activa -->
+<main class="main-content">
+  <router-outlet></router-outlet>
+</main>

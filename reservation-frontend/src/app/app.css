@@ -1,0 +1,69 @@
+/* ── Barra de navegación ─────────────────────────────────── */
+.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: #4c51bf;
+  padding: 0 2rem;
+  height: 56px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.navbar__brand {
+  display: flex;
+  align-items: center;
+}
+
+.navbar__logo {
+  color: #fff;
+  font-size: 1.15rem;
+  font-weight: 700;
+  text-decoration: none;
+  letter-spacing: -0.01em;
+}
+
+.navbar__links {
+  display: flex;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  gap: 0.5rem;
+}
+
+.navbar__link {
+  color: rgba(255, 255, 255, 0.85);
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 500;
+  padding: 0.4rem 0.85rem;
+  border-radius: 6px;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.navbar__link:hover {
+  background-color: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+
+/* Enlace activo de la ruta actual */
+.navbar__link--active {
+  background-color: rgba(255, 255, 255, 0.18);
+  color: #fff;
+}
+
+/* Enlace destacado "Nueva Reserva" */
+.navbar__link--cta {
+  background-color: rgba(255, 255, 255, 0.15);
+  color: #fff;
+  font-weight: 600;
+}
+
+.navbar__link--cta:hover {
+  background-color: rgba(255, 255, 255, 0.25);
+}
+
+/* ── Área de contenido principal ─────────────────────────── */
+.main-content {
+  min-height: calc(100vh - 56px);
+  background-color: #f7f8ff;
+}
